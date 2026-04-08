@@ -1,24 +1,23 @@
 ## 📊 Visualization Guide
 
-The `line_plot.py` module provides an interactive animated plot for exploring force-displacement data in real time.
+The `line_plot.py` module provides an interactive animated force-displacement curve viewer. It plots the complete curve progressively, point by point, with fixed axis ranges based on the full dataset.
 
 ---
 
 ### What You See
 
 ```
-┌─────────────────────────────────────────┐
-│  Displacement vs Time (upper subplot)   │
-│  ─── blue line with dot markers         │
-├─────────────────────────────────────────┤
-│  Force vs Time (lower subplot)          │
-│  ─── red line with dot markers          │
-├─────────────────────────────────────────┤
-│  [Speed Slider: 1-100 fps]  [⏸ Pause]  │
-└─────────────────────────────────────────┘
+┌─────────────────────────────────────────────┐
+│  Force vs Displacement (single plot)        │
+│  ─── blue line, drawn progressively          │
+│                                             │
+│  Title: 力-位移曲线: <filename> - N/M 点     │
+├─────────────────────────────────────────────┤
+│  [Speed Slider: 1-500 点/秒]  [▶ 播放/暂停] │
+└─────────────────────────────────────────────┘
 ```
 
-The plot uses a **sliding window** that advances through the data point by point, showing the most recent N points at any time.
+The curve is drawn progressively from left to right — each frame adds more data points until the full force-displacement curve is revealed.
 
 ---
 
@@ -26,8 +25,8 @@ The plot uses a **sliding window** that advances through the data point by point
 
 | Control | Location | Function |
 |---------|----------|----------|
-| **Speed Slider** | Bottom-left | Adjust animation speed from 1 to 100 frames/second |
-| **Pause / Resume** | Bottom-right | Toggle animation playback |
+| **Speed Slider** | Bottom-left | Adjust animation speed from 1 to 500 points/second |
+| **播放 / 暂停 / 重播** | Bottom-right | Start, pause, or replay the animation |
 
 ---
 
@@ -36,8 +35,9 @@ The plot uses a **sliding window** that advances through the data point by point
 1. **CSV Auto-detection** — Scans `*.csv` in the working directory and loads the first match
 2. **Signal Processing** — Automatically applies the `agent_b_signal` pipeline (IQR outlier removal + Butterworth low-pass) before visualization
 3. **Sampling Rate** — Estimated from the time column via `median(diff(time))`
-4. **Sliding Window** — Displays up to `WINDOW_SIZE` (default 20) recent points
-5. **Auto-scaling** — Y-axes adjust dynamically with 10% padding; X-axis expands when only one point is present
+4. **Progressive Drawing** — The curve is drawn point by point; each timer tick advances by `speed / timer_fps` points
+5. **Fixed Axis Range** — Axis limits are computed from the full dataset with 5% padding, and stay fixed throughout the animation
+6. **Timer-based Animation** — Uses `matplotlib.timer` at ~30 fps; the speed slider controls how many data points are added per frame
 
 ---
 
@@ -65,12 +65,12 @@ Time,Displacement,Force
 
 ### Customization
 
-#### Change Window Size
+#### Change Default Speed
 
 Edit the constant in `line_plot.py`:
 
 ```python
-WINDOW_SIZE = 50  # Show more points per frame
+DEFAULT_SPEED = 50  # Default points per second
 ```
 
 #### Adjust Signal Processing
@@ -93,10 +93,11 @@ disp_processed = disp  # bypass signal processing
 line_plot.py
 ├── load_csv()               — Parse CSV with unit-row handling
 ├── apply_signal_processing() — Wrapper around agent_b_signal
-├── SignalViewer              — Main visualization class
+├── ForceDisplacementViewer   — Main visualization class
 │   ├── _build_ui()          — Create figure, axes, sliders, buttons
-│   ├── _update()            — Animation frame callback
-│   ├── _rescale_axis()      — Auto-scale with padding
-│   └── run()                — Start FuncAnimation + plt.show()
+│   ├── _tick()              — Timer callback: advance data points
+│   ├── _on_speed_changed()  — Update speed from slider
+│   ├── _on_pause_clicked()  — Toggle play / pause / replay
+│   └── run()                — Start Timer + plt.show()
 └── main()                    — Entry point
 ```

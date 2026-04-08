@@ -9,7 +9,7 @@ A Python toolkit for **force-displacement test data** processing and interactive
 | Module | Description |
 |--------|-------------|
 | [`agent_b_signal.py`](https://github.com/lingdantiancai/Git_Test/blob/main/agent_b_signal.py) | Signal processing library — outlier detection + Butterworth low-pass filter |
-| [`line_plot.py`](https://github.com/lingdantiancai/Git_Test/blob/main/line_plot.py) | Animated sliding-window visualizer with interactive controls |
+| [`line_plot.py`](https://github.com/lingdantiancai/Git_Test/blob/main/line_plot.py) | Animated force-displacement curve viewer with interactive controls |
 
 ---
 
